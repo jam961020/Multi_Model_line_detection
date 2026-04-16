@@ -216,14 +216,17 @@ python src/environment_independent.py data/images --output data/environment_top6
 
 ## Results
 
-Optimization was run for 100 iterations with 600 training images. The best parameters were selected at iteration 86 based on training CVaR.
+Optimization was run for 100 iterations with 600 training images. The best parameters were selected at iteration 85 based on training CVaR. Validation was performed on a separate 179-image set.
 
-| Metric | Value |
-|--------|-------|
-| Training CVaR (α=0.3) | 0.774 |
-| Validation Mean Score | 0.698 |
-| Validation CVaR (α=0.3) | 0.524 |
-| Baseline (default params) | ~0.70 |
+| Method | Mean | CVaR (α=0.3) |
+|--------|------|--------------|
+| Default (AirLine) | 0.744 | 0.626 |
+| AirLine Model 1 only | 0.701 | 0.533 |
+| AirLine Model 2 only | 0.704 | 0.521 |
+| Multi-Model + Conv. RANSAC | — | 0.667 |
+| **Multi-Model + Weighted RANSAC (Ours)** | **0.749** | **0.703** |
+
+Training CVaR converged to 0.7745 over 85 BO iterations, representing a 33.5% improvement over initial Sobol samples.
 
 ## Citation
 

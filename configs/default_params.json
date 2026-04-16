@@ -1,12 +1,13 @@
 {
-  "description": "Optimized parameters from BoRisk CVaR optimization (iter 086 of run_20251120_151025)",
+  "description": "Optimized parameters from BoRisk CVaR optimization (iter 085 of run_20251120_151025)",
   "optimization_config": {
     "algorithm": "BoRisk",
     "alpha": 0.3,
     "n_w": 15,
-    "n_images": 600,
+    "n_training_images": 600,
+    "n_validation_images": 179,
     "iterations": 100,
-    "selected_iteration": 86
+    "selected_iteration": 85
   },
   "parameters": {
     "edgeThresh1": 0.7719981719359268,
@@ -19,9 +20,8 @@
     "ransac_weight_qg": 9.660922608875183
   },
   "performance": {
-    "training_cvar": 0.7737068779317098,
-    "validation_mean_score": 0.6982910164212448,
-    "validation_cvar": 0.5242411002016746,
-    "validation_n_images": 246
+    "training_cvar": 0.7745,
+    "validation_mean_score": 0.749,
+    "validation_cvar": 0.703
   }
 }
