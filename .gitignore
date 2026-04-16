@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Model weights (too large for git)
+models/
+*.pt
+*.pth
+*.onnx
+
+# Dataset (proprietary)
+data/images/
+data/ground_truth.json
+data/environment_top6.json
+
+# Experiment outputs
+logs/
+results/
+checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# External dependencies (clone separately)
+external/AirLine/
+external/DexiNed/
