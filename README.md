@@ -233,11 +233,13 @@ Training CVaR converged to 0.7745 over 85 BO iterations, representing a 33.5% im
 If you use this code, please cite:
 
 ```bibtex
-@mastersthesis{jeongho2025borisk,
-  title={Bayesian Optimization-Based Parameter Search for Environmental Robustness 
-         in Multi-Model Integrated Line Detection},
-  author={JeongHo},
-  year={2025}
+@article{kim2025multimodel,
+  title={Multi-Model Integrated Line Detection Robust to Environmental Variations 
+         Using Bayesian Optimization},
+  author={Kim, Jeong-Ho and Kim, Min-Jae and Lee, Chang-Ju and Ko, Eun-Seong 
+          and Jung, Seung-Hwan and Jeon, Do-Hyung and Kim, Hyung-Jin 
+          and Choi, Doo-Jin and Kim, Won-Suk},
+  year={2026}
 }
 ```
 
