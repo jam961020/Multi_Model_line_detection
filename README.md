@@ -153,7 +153,7 @@ python optimization.py \
     --n_initial 10 \
     --alpha 0.3 \
     --n_w 15 \
-    --env_file ../data/environment_top6.json
+    --env_file ../data/environment_top4.json
 ```
 
 **Arguments:**
@@ -209,9 +209,9 @@ Ground truth JSON structure:
 }
 ```
 
-Environment features JSON (`environment_top6.json`) can be generated using:
+Environment features JSON (`environment_top4.json`) can be generated using:
 ```bash
-python src/environment_independent.py data/images --output data/environment_top6.json
+python src/environment_independent.py data/images --output data/environment_top4.json
 ```
 
 ## Results

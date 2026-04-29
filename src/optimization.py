@@ -255,13 +255,13 @@ def augment_image(image, n_augment=5):
     return augmented
 
 
-def extract_all_environments(images_data, env_file="environment_top6.json"):
+def extract_all_environments(images_data, env_file="environment_top4.json"):
     """
     Load environment vectors from JSON file (Top 6 features)
 
     Args:
         images_data: Image data list
-        env_file: Environment features JSON file path (6D features)
+        env_file: Environment features JSON file path (4D features)
 
     Returns:
         env_features: [N, 6] Environment feature tensor
@@ -274,14 +274,12 @@ def extract_all_environments(images_data, env_file="environment_top6.json"):
 
     print(f"[BoRisk] Environment JSON loaded with {len(env_data)} images")
 
-    # Top 6 features (in order)
+    # Top 4 features selected by correlation analysis (see paper Table 2)
     FEATURE_NAMES = [
         'local_contrast',    # 1. STRONG (-0.42)
         'clip_rough',        # 2. STRONG (0.40)
         'brightness',        # 3. MODERATE (0.22)
         'clip_smooth',       # 4. MODERATE (0.21)
-        'gradient_strength', # 5. MODERATE (-0.21)
-        'edge_density'       # 6. WEAK (0.20)
     ]
 
     all_env = []
@@ -301,14 +299,12 @@ def extract_all_environments(images_data, env_file="environment_top6.json"):
             image = img_data['image']
             roi = img_data.get('roi', None)
             env = extract_parameter_independent_environment(image, roi)
-            # Use old 6D features as fallback
+            # Fallback uses only traditional features (no CLIP)
             env_vec = [
+                env['local_contrast'],
+                0.0,  # clip_rough not available without CLIP
                 env['brightness'],
-                env['contrast'],
-                env['edge_density'],
-                env['texture_complexity'],
-                env['blur_level'],
-                env['noise_level']
+                0.0,  # clip_smooth not available without CLIP
             ]
 
         all_env.append(env_vec)
@@ -317,7 +313,7 @@ def extract_all_environments(images_data, env_file="environment_top6.json"):
         print(f"[WARN] {missing_count}/{len(images_data)} images not found in environment JSON")
 
     env_features = torch.tensor(all_env, dtype=DTYPE, device=DEVICE)
-    print(f"[BoRisk] Environment features shape: {env_features.shape} (6D: Top 6 features)")
+    print(f"[BoRisk] Environment features shape: {env_features.shape} (4D: Top 4 features)")
 
     # ===== CRITICAL: Normalize environment features to [0, 1] =====
     # GP requires all inputs in similar scale
@@ -672,19 +668,19 @@ def objective_function(X, images_data, yolo_detector, alpha=0.3, verbose=False):
 
 def optimize_risk_aware_bo(images_data, yolo_detector, metric="lp",
                            n_iterations=30, n_initial=15, alpha=0.3, n_w=15,
-                           env_file="environment_top6.json", resume_from=None):
+                           env_file="environment_top4.json", resume_from=None):
     """
     BoRisk algorithm - complete implementation
 
     핵심 원리:
     1. Environment feature extraction (모든 이미지 - JSON에서 로드)
     2. w_set 샘플링 (매 iteration마다 n_w개)
-    3. GP 모델: (x, w) → y 학습 (15D = 9 params + 6 env)
+    3. GP 모델: (x, w) → y 학습 (12D = 8 params + 4 env)
     4. qMFKG 획득 함수 + CVaR objective
     5. 매 iteration마다 w_set만 평가 (113개 아님!)
     """
     print("\n" + "="*60)
-    print(f"BoRisk CVaR Optimization (6D Environment)")
+    print(f"BoRisk CVaR Optimization (4D Environment)")
     print(f"Environment file: {env_file}")
     print(f"Total images: {len(images_data)}")
     print(f"CVaR α: {alpha} (worst {int(alpha*100)}%)")
@@ -740,7 +736,7 @@ def optimize_risk_aware_bo(images_data, yolo_detector, metric="lp",
 
         # Initial sampling: 각 x에 대해 w_set 평가
         train_X_params = []  # x만 Save (9D)
-        train_X_full = []    # (x, w) concat (15D)
+        train_X_full = []    # (x, w) concat (12D)
         train_Y = []
         init_w_indices_list = []  # 각 초기 샘플의 w_indices Save
 
@@ -784,7 +780,7 @@ def optimize_risk_aware_bo(images_data, yolo_detector, metric="lp",
 
     # ===== Phase 3: GP 모델 생성 (BoRisk 구조!) =====
     print(f"\n[Phase 3] GP model initialization")
-    print(f"  - Input: (x, w) concat [15D = 9D params + 6D env]")
+    print(f"  - Input: (x, w) concat [12D = 8D params + 4D env]")
     print(f"  - GP learns: (x, w) → y")
     print(f"  - train_X_full shape: {train_X_full.shape}")
     print(f"  - train_Y shape: {train_Y_normalized.shape}")
@@ -1086,7 +1082,7 @@ if __name__ == "__main__":
     parser.add_argument("--image_dir", default="../dataset/images/test", help="Image directory")
     parser.add_argument("--gt_file", default="../dataset/ground_truth.json", help="Ground truth JSON")
     parser.add_argument("--yolo_model", default="models/best.pt", help="YOLO model path")
-    parser.add_argument("--env_file", default="environment_top6.json", help="Environment features JSON (6D)")
+    parser.add_argument("--env_file", default="environment_top4.json", help="Environment features JSON (4D)")
     parser.add_argument("--iterations", type=int, default=20, help="BO iterations")
     parser.add_argument("--n_initial", type=int, default=10, help="Initial samples")
     parser.add_argument("--n_w", type=int, default=15, help="w_set size (BoRisk)")

@@ -738,8 +738,8 @@ def calculate_collar_points(collar_sides, left_longi_res, right_longi_res, image
 
 if __name__ == "__main__":
     # Test code
-    print(f"YOLO_AirLine path: {YOLO_PATH}")
-    print(f"Path exists: {YOLO_PATH.exists()}")
+    print(f"Source directory: {_SRC_DIR}")
+    print(f"Path exists: {_SRC_DIR.exists()}")
     
     try:
         yolo_detector = YOLODetector("models/best.pt")

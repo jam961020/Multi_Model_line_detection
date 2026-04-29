@@ -43,12 +43,14 @@ import math
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€ ë¡œì»¬ ëª¨ë“ˆ ìž„í¬íŠ¸ (ì¤‘ìš”) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # ì´ ìŠ¤í¬ë¦½íŠ¸ëŠ” ìƒìœ„ ë””ë ‰í† ë¦¬ì—ì„œ ì‹¤í–‰ë˜ë¯€ë¡œ, 
 # CRG311.pyd, deximodel.py ë“±ì´ ìžˆëŠ” ê²½ë¡œë¥¼ sys.pathì— ì¶”ê°€í•´ì¤˜ì•¼ í•©ë‹ˆë‹¤.
-sys.path.append(os.path.join(os.path.dirname(__file__))) # YOLO_AirLine í´ë”
-sys.path.append(r"C:\Users\user\Desktop\study\task\weld2025\AirLine\build")
+sys.path.append(os.path.join(os.path.dirname(__file__)))  # current directory
+# Add AirLine build directory (set AIRLINE_BUILD_DIR env var or adjust path)
+sys.path.append(os.environ.get("AIRLINE_BUILD_DIR", os.path.join(os.path.dirname(__file__), "..", "external", "AirLine", "build")))
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ 1. ì „ì—­ ë³€ìˆ˜ ë° ëª¨ë¸ ì´ˆê¸°í™” â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # YOLO ëª¨ë¸
-YOLO_MODEL = YOLO(r".\YOLO_AirLine\best_250722.pt")
+# YOLO model path (adjust to your setup)
+YOLO_MODEL = YOLO(os.path.join(os.path.dirname(__file__), "..", "models", "yolo_best.pt"))
 
 # AirLine ëª¨ë¸ (Coordinate Detector.pyì™€ ì™„ì „ížˆ ë™ì¼í•œ ë°©ì‹)
 THETA_RES, K_SIZE = 6, 9
@@ -71,7 +73,7 @@ EDGE_DET = DexiNed().cuda()
 
 # [ì¤‘ìš”] ì›ë³¸ê³¼ ë™ì¼í•˜ê²Œ ìƒìœ„ í´ë”ì—ì„œ ì‹¤í–‰í•˜ëŠ” ê²ƒì„ ê°€ì •í•˜ê³  ëª¨ë¸ ê²½ë¡œ ì„¤ì •
 # ë˜í•œ .eval()ì„ í˜¸ì¶œí•˜ì§€ ì•ŠìŒìœ¼ë¡œì¨ "ë¸”ëž™ ë§¤ì§"ì„ ìœ ì§€í•©ë‹ˆë‹¤.
-edge_state_dict = torch.load(r".\YOLO_AirLine\dexi.pth", map_location='cuda:0')
+edge_state_dict = torch.load(os.path.join(os.path.dirname(__file__), "..", "models", "dexi.pth"), map_location='cuda:0')
 EDGE_DET.load_state_dict(edge_state_dict)
 
 AL_CFG = dict(edgeThresh=0, simThresh=0.9, pixelNumThresh=10)
@@ -92,7 +94,8 @@ BLUR_THRESHOLD_2ND = 300.0 # 2ì°¨ ë¸”ëŸ¬ (ë§ˆì»¤ ì˜ì—­) 
 ROTATION_THRESHOLD_DEG = 50.0 # í—ˆìš© ì´ íšŒì „ ê°ë„ (pitch+yaw+rollì˜ ì ˆëŒ€ê°’ í•©)
 
 # 6. MLP ëª¨ë¸ ê²½ë¡œ
-MLP_MODEL_PATH = r"C:\Users\user\Desktop\study\task\weld2025\weld2025_samsung_git_temp\testing\samsung2024\welding_project\welding_project\model_A.pth"
+# MLP model path (adjust to your setup)
+MLP_MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "model_A.pth")
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ 2. ë³´ì¡° ë° ì²˜ë¦¬ í•¨ìˆ˜ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 EXTS = {".png", ".jpg", ".jpeg"}
@@ -641,8 +644,8 @@ def process(data_dir: Path, out_root: Path, airline_config: dict):
     """
     # [ì¶”ê°€] ì¹´ë©”ë¼ íŒŒë¼ë¯¸í„° ë¡œë“œ
     try:
-        camera_matrix = np.load('./YOLO_AirLine/pose_estimation_code_and_camera_matrix/camera_parameters/camera_matrix_filtered.npy')
-        dist_coeffs = np.load('./YOLO_AirLine/pose_estimation_code_and_camera_matrix/camera_parameters/dist_coeffs_filtered.npy')
+        camera_matrix = np.load(os.path.join(os.path.dirname(__file__), '..', 'models', 'camera_matrix_filtered.npy'))
+        dist_coeffs = np.load(os.path.join(os.path.dirname(__file__), '..', 'models', 'dist_coeffs_filtered.npy'))
         print("[INFO] Real camera parameters loaded.")
     except FileNotFoundError:
         print("[ERROR] Camera parameter files not found! Pose estimation will be skipped.")
@@ -1519,7 +1522,7 @@ def sort_rectangle_points_clockwise(pts):
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ 5. CLI ë° ì‹¤í—˜ ì‹¤í–‰ê¸° â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 if __name__ == "__main__":
     print(f"í˜„ìž¬ ìž‘ì—… ë””ë ‰í† ë¦¬: {os.getcwd()}")
-    if not os.path.exists('YOLO_AirLine'):
+    if not os.path.exists(os.path.join(os.path.dirname(__file__))):
         print("ì˜¤ë¥˜: ì´ ìŠ¤í¬ë¦½íŠ¸ëŠ” í”„ë¡œì íŠ¸ ë£¨íŠ¸(samsung2024)ì—ì„œ ì‹¤í–‰í•´ì•¼ í•©ë‹ˆë‹¤.")
         sys.exit(1)
 
